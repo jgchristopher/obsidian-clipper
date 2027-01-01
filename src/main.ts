@@ -77,7 +77,7 @@ export default class ObsidianClipperPlugin extends Plugin {
 			checkCallback: (checking: boolean) => {
 				if (checking) {
 					return (
-						this.app.workspace.getActiveViewOfType(View)?.file.extension ===
+						this.app.workspace.getActiveViewOfType(View)?.file?.extension ===
 						'md'
 					);
 				} else {
@@ -105,7 +105,7 @@ export default class ObsidianClipperPlugin extends Plugin {
 			checkCallback: (checking: boolean) => {
 				if (checking) {
 					return (
-						this.app.workspace.getActiveViewOfType(View)?.file.extension ===
+						this.app.workspace.getActiveViewOfType(View)?.file?.extension ===
 						'canvas'
 					);
 				} else {
@@ -132,7 +132,7 @@ export default class ObsidianClipperPlugin extends Plugin {
 			checkCallback: (checking: boolean) => {
 				if (checking) {
 					return (
-						this.app.workspace.getActiveViewOfType(View)?.file.extension ===
+						this.app.workspace.getActiveViewOfType(View)?.file?.extension ===
 						'md'
 					);
 				} else {
@@ -159,7 +159,7 @@ export default class ObsidianClipperPlugin extends Plugin {
 			checkCallback: (checking: boolean) => {
 				if (checking) {
 					return (
-						this.app.workspace.getActiveViewOfType(View)?.file.extension ===
+						this.app.workspace.getActiveViewOfType(View)?.file?.extension ===
 						'md'
 					);
 				} else {

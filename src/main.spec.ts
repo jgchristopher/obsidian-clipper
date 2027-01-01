@@ -656,6 +656,19 @@ describe('commands', () => {
 		);
 	});
 
+	it.each([
+		'create-topic-bookmarklet',
+		'copy-note-bookmarklet-address-canvas',
+		'copy-topic-bookmarklet-clipboard',
+		'copy-topic-apple-shortcut-clipboard',
+	])('does not offer %s in a view without a file', async (id) => {
+		const fake = new FakeApp();
+		fake.filelessViewActive = true;
+		const plugin = await loadPlugin(fake);
+
+		expect(command(plugin, id)(true)).toBe(false);
+	});
+
 	it('opens the add-clipper dialog for the active note', async () => {
 		const fake = new FakeApp();
 		const plugin = await loadPlugin(fake);

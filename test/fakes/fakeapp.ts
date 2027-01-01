@@ -74,6 +74,8 @@ export class FakeApp {
 	vaultName = 'TestVault';
 	/** Path of the file shown in the active view, if any. */
 	activeFile: string | null = null;
+	/** Whether a view without a file, such as the graph, is active. */
+	filelessViewActive = false;
 
 	constructor(initial: Record<string, string> = {}) {
 		for (const [path, content] of Object.entries(initial)) {
@@ -153,8 +155,10 @@ export class FakeApp {
 				this.opened.push(path);
 			},
 			getLeavesOfType: () => [],
-			getActiveViewOfType: () =>
-				this.activeFile ? { file: new TFile(this.activeFile) } : null,
+			getActiveViewOfType: () => {
+				if (this.filelessViewActive) return {};
+				return this.activeFile ? { file: new TFile(this.activeFile) } : null;
+			},
 		};
 
 		return { vault, metadataCache, workspace } as unknown as App;
