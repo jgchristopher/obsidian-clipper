@@ -153,6 +153,8 @@ describe('weekly note lookup', () => {
 		);
 		mocked.createWeeklyNote.mockImplementation(async () => {
 			const path = `Weekly/${globalThis.moment().format(format)}.md`;
+			// As in the library, which catches the vault's error.
+			if (fake.read(path) !== undefined) return undefined;
 			fake.addFile(path, '');
 			return tfile(path);
 		});
@@ -189,6 +191,27 @@ describe('weekly note lookup', () => {
 		await write(fake, '2026-07-01', 'gggg-[W]ww MMM', note);
 		expect(mocked.createWeeklyNote).not.toHaveBeenCalled();
 		expect(fake.read(note)).toContain('https://ex.com');
+	});
+
+	// With a calendar year and a week number, 2025-12-29 and 2025-01-01 both
+	// format to 2025-W01.
+	it("prefers this week's note over last January's with the same name", async () => {
+		const old = 'Weekly/2025-W01.md';
+		const note = 'Weekly/2026-W01.md';
+		const fake = new FakeApp({ [old]: '## Clips', [note]: '## Clips' });
+		await write(fake, '2025-12-29', 'YYYY-[W]ww', note);
+		expect(fake.read(old)).toBe('## Clips');
+		expect(fake.read(note)).toContain('https://ex.com');
+	});
+
+	it("does not write to last January's note when this week has none", async () => {
+		const old = 'Weekly/2025-W01.md';
+		const fake = new FakeApp({ [old]: '## Clips' });
+		await write(fake, '2025-12-29', 'YYYY-[W]ww', null);
+		expect(fake.read(old)).toBe('## Clips');
+		expect(notices).toEqual([
+			"Obsidian Clipper couldn't create the weekly note to write to",
+		]);
 	});
 
 	it('keeps using a note moved into a subfolder', async () => {

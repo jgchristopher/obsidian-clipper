@@ -26,8 +26,8 @@ export class WeeklyPeriodicNoteEntry extends PeriodicNoteEntry {
 	/**
 	 * getWeeklyNote matches notes by parsing dates out of their names, which
 	 * goes wrong for some formats: with `gggg[Q]Q[W]w` it misses this week's
-	 * note or returns another week's. So check the expected path first, and
-	 * only trust its match if the name fits a day of this week.
+	 * note or returns another week's. So only trust its match if the name fits
+	 * a day of this week, and otherwise check the expected path.
 	 */
 	protected getPeriodicNote(
 		moment: Moment,
@@ -39,16 +39,24 @@ export class WeeklyPeriodicNoteEntry extends PeriodicNoteEntry {
 		if (!settings?.format) return found;
 		const { format, folder = '' } = settings;
 
-		const expected = this.app.vault.getAbstractFileByPath(
-			normalizePath(`${folder}/${moment.format(format)}.md`)
+		const foundFits = namesInWeek(moment, format).some(
+			(name) => name.split('/').pop() === found?.basename
 		);
-		if (expected instanceof TFile) return expected;
+		if (foundFits) return found;
 
-		const fitsThisWeek = [0, 1, 2, 3, 4, 5, 6].some((day) => {
-			const name = moment.clone().weekday(day).format(format);
-			return name.split('/').pop() === found?.basename;
-		});
-		return fitsThisWeek ? found : null;
+		// `YYYY-[W]ww` gives late December the name of last January's note.
+		const name = moment.format(format);
+		const usedLastYear = [52, 53].some((weeks) =>
+			namesInWeek(moment.clone().subtract(weeks, 'weeks'), format).includes(
+				name
+			)
+		);
+		if (usedLastYear) return null;
+
+		const expected = this.app.vault.getAbstractFileByPath(
+			normalizePath(`${folder}/${name}.md`)
+		);
+		return expected instanceof TFile ? expected : null;
 	}
 
 	protected hasPeriodicNoteEnabled() {
@@ -64,4 +72,11 @@ export class WeeklyPeriodicNoteEntry extends PeriodicNoteEntry {
 	protected getAllNotes() {
 		return getAllWeeklyNotes();
 	}
+}
+
+/** The note names the format gives for each day of the moment's week. */
+function namesInWeek(moment: Moment, format: string): string[] {
+	return [0, 1, 2, 3, 4, 5, 6].map((day) =>
+		moment.clone().weekday(day).format(format)
+	);
 }
