@@ -57,6 +57,7 @@ vi.mock('obsidian-daily-notes-interface', () => ({
 	appHasWeeklyNotesPluginLoaded: vi.fn(() => true),
 	getAllWeeklyNotes: vi.fn(() => ({})),
 	getWeeklyNote: vi.fn(),
+	getWeeklyNoteSettings: vi.fn(),
 	createWeeklyNote: vi.fn(),
 }));
 

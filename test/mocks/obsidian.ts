@@ -41,6 +41,16 @@ export class TFolder extends TAbstractFile {
 	children: TAbstractFile[] = [];
 }
 
+export class Vault {
+	static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => void) {
+		cb(root);
+		for (const child of root.children) {
+			if (child instanceof TFolder) Vault.recurseChildren(child, cb);
+			else cb(child);
+		}
+	}
+}
+
 export function normalizePath(path: string): string {
 	return path
 		.replace(/\\/g, '/')
