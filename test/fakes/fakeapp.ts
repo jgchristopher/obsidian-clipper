@@ -109,7 +109,7 @@ export class FakeApp {
 			],
 			getAbstractFileByPath: (path: string) => {
 				if (this.files.has(path)) return new TFile(path);
-				if (this.folders.has(path)) return new TFolder(path);
+				if (this.folders.has(path)) return this.folder(path);
 				return null;
 			},
 			read: async (file: TFile) => this.mustRead(file.path),
@@ -162,6 +162,17 @@ export class FakeApp {
 		};
 
 		return { vault, metadataCache, workspace } as unknown as App;
+	}
+
+	private folder(path: string): TFolder {
+		const folder = new TFolder(path);
+		const isChild = (p: string) =>
+			p.startsWith(`${path}/`) && !p.slice(path.length + 1).includes('/');
+		folder.children = [
+			...[...this.folders].filter(isChild).map((p) => this.folder(p)),
+			...[...this.files.keys()].filter(isChild).map((p) => new TFile(p)),
+		];
+		return folder;
 	}
 
 	private mustRead(path: string): string {

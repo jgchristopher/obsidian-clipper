@@ -11,7 +11,7 @@ export abstract class PeriodicNoteEntry extends NoteEntry {
 	protected abstract getPeriodicNote(
 		moment: Moment,
 		allNotes: Record<string, TFile>
-	): TFile;
+	): TFile | null;
 	protected abstract hasPeriodicNoteEnabled(): boolean;
 	protected abstract getAllNotes(): Record<string, TFile>;
 	// Resolves undefined when obsidian-daily-notes-interface fails to create

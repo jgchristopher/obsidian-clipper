@@ -109,6 +109,35 @@ describe('built main.js', () => {
 		);
 	});
 
+	// Unit specs mock obsidian-daily-notes-interface; this runs the real one.
+	it('writes to an existing weekly note named with a quarter (#28)', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		vi.setSystemTime(new Date('2023-05-15T12:00:00'));
+		const note = 'Weekly/2023Q2W20.md';
+		const fake = new FakeApp({ [note]: '## Clips' });
+		const weekly = { enabled: true, format: 'gggg[Q]Q[W]w', folder: 'Weekly' };
+		vi.stubGlobal('app', {
+			...fake.app,
+			plugins: { getPlugin: () => ({ settings: { weekly } }) },
+		});
+		try {
+			const plugin = await load(fake, {
+				version: 2,
+				clippers: [
+					clipper({ type: 'weekly', heading: 'Clips', headingLevel: 2 }),
+				],
+			});
+			await plugin.protocolHandlers['obsidian-clipper']({
+				clipperId: 'clipper-1',
+				url: 'https://ex.com/page',
+				title: 'Page',
+			});
+		} finally {
+			vi.unstubAllGlobals();
+		}
+		expect(fake.read(note)).toContain('https://ex.com/page');
+	});
+
 	it('migrates pre-1.0 settings', async () => {
 		const plugin = await load(new FakeApp(), structuredClone(dailyData));
 		expect(plugin.settings.version).toBe(2);
